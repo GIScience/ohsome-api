@@ -114,16 +114,20 @@ def test_wkt_invalid():
 
 
 def test_wkt_valid_invalid_type():
-    with pytest.raises(ValidationError):
+    with pytest.raises(
+        ValidationError,
+        match="Geometry must be Polygon or MultiPolygon",
+    ):
         AoiRequestModel(aoi="LINESTRING (20 10, 5 20)")
 
 
 @pytest.mark.parametrize(
-    "aoi", [aoi_invalid_topology_wkt, aoi_invalid_topology_geojson]
+    "aoi", ["aoi_invalid_topology_wkt", "aoi_invalid_topology_geojson"]
 )
-def test_invalid_topology(aoi: str | dict):
+def test_invalid_topology(request, aoi: str):
+    aoi_ = request.getfixturevalue(aoi)
     with pytest.raises(ValueError):
-        AoiRequestModel(aoi=aoi)
+        AoiRequestModel(aoi=aoi_)
 
 
 def test_query(aoi_wkt_audimax: str):
@@ -140,5 +144,5 @@ def test_query(aoi_wkt_audimax: str):
     ),
 )
 def test_query_invalid(aoi: str):
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid Bounding Box"):
         AoiQueryModel(aoi=aoi)

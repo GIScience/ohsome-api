@@ -102,7 +102,7 @@ async def contributions_extract(
 ) -> StreamingResponse:
     stream = await contributions.extract_contributions_as_parquet(
         parameters.ohsome_filter,
-        parameters.aoi_wkb(),
+        parameters.aoi_geom(),
         parameters.start,
         parameters.end,
     )
