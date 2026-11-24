@@ -54,9 +54,6 @@ async def encode(
         async for rows in batches:
             chunk = sink.write_batch(rows)
             del rows
-            for start in range(0, len(chunk), SLICE_BYTES):
-                yield chunk[start : start + SLICE_BYTES]
+            yield chunk
             del chunk
-        tail = sink.finish()
-        for start in range(0, len(tail), SLICE_BYTES):
-            yield tail[start : start + SLICE_BYTES]
+        yield sink.finish()
