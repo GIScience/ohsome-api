@@ -2076,6 +2076,7 @@ dependencies = [
     { name = "pyproj" },
     { name = "pyyaml" },
     { name = "shapely" },
+    { name = "uvicorn" },
 ]
 
 [package.dev-dependencies]
@@ -2120,6 +2121,7 @@ requires-dist = [
     { name = "pyproj", specifier = ">=3.7.2,<4.0.0" },
     { name = "pyyaml", specifier = ">=6.0.3,<7.0.0" },
     { name = "shapely", specifier = ">=2.1.2,<3.0.0" },
+    { name = "uvicorn", specifier = ">=0.52.4,<0.53.0" },
 ]
 
 [package.metadata.requires-dev]
