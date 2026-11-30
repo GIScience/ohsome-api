@@ -10,6 +10,7 @@ requires-python = ">=3.14"
 dependencies = [
     "asyncpg>=0.31.0",
     "fastapi>=0.135.1",
+    "geoarrow-pyarrow>=0.3.0,<0.4.0",
     "geojson-pydantic>=2.1.1,<3.0.0",
     "hypercorn>=0.18.0",
     "ohsome-filter-to-sql>=0.14.0",

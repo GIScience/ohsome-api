@@ -10,13 +10,13 @@ from operator import itemgetter
 from types import TracebackType
 from typing import Any
 
+import geoarrow.pyarrow as ga
 import pyarrow.compute as pc
 import pyproj
 from pyarrow import (
     Array,
     RecordBatch,
     Schema,
-    binary,
     bool_,
     default_memory_pool,
     field,
@@ -42,14 +42,7 @@ logger.info("Using pyarrow memory pool backend: %s", default_memory_pool().backe
 
 crs_metadata = json.loads(pyproj.CRS.from_epsg(4326).to_json())
 # Create the geom field with GeoArrow extension metadata
-geom_field = field(
-    "geom",
-    binary(),
-    metadata={
-        b"ARROW:extension:name": b"geoarrow.wkb",
-        b"ARROW:extension:metadata": json.dumps(crs_metadata).encode("utf-8"),
-    },
-)
+geom_field = field("geom", ga.wkb().with_crs("EPSG:4326"))
 
 bbox_field = field(
     "bbox",
