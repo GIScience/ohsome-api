@@ -157,7 +157,6 @@ GEOPARQUET_META = {
 
 
 def _geoparquet_meta(xmin: float, ymin: float, xmax: float, ymax: float) -> bytes:
-    # https://geoparquet.org/releases/v1.1.0/
     meta = deepcopy(GEOPARQUET_META)
     meta["columns"]["geom"]["bbox"] = [xmin, ymin, xmax, ymax]  # type: ignore
     return json.dumps(meta).encode()
