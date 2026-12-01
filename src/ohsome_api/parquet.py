@@ -131,7 +131,7 @@ CONTRIBUTION_EXTRACTION_SCHEMA = schema(
 )
 
 GEOPARQUET_META = {
-    "version": "1.1.0",
+    "version": "2.0.0",
     "primary_column": "geom",
     "columns": {
         "geom": {
