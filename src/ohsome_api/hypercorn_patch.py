@@ -17,6 +17,9 @@ The patch replaces `StreamBuffer.pop()` and resumes the app only when the
 data left in the buffer is below the low-water mark. It is applied for the
 Hypercorn versions known to have the bug; check newer versions before
 extending `PATCHED_VERSIONS`.
+
+https://github.com/pgjones/hypercorn/pull/398
+
 """
 
 import logging
