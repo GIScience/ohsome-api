@@ -337,10 +337,13 @@ class ParquetSink(Sink):
             self.ymax = max(self.ymax, ymax)
 
     def _close_writer(self) -> None:
-        self.writer.add_key_value_metadata(
-            {
-                b"geo": _geoparquet_meta(self.xmin, self.ymin, self.xmax, self.ymax),
-                b"ohsome API": _api_meta(),
-            }
-        )
+        if self.writer.is_open:
+            self.writer.add_key_value_metadata(
+                {
+                    b"geo": _geoparquet_meta(
+                        self.xmin, self.ymin, self.xmax, self.ymax
+                    ),
+                    b"ohsome API": _api_meta(),
+                }
+            )
         self.writer.close()
