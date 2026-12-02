@@ -25,7 +25,7 @@ BBox = Annotated[
         title="Bounding Box (BBOX)",
         description="xmin, ymin, xmax, ymax",
         json_schema_extra={
-            "example": (8.68812, 49.40390, 8.72362, 49.41582),
+            "example": [8.68812, 49.40390, 8.72362, 49.41582],
         },
     ),
 ]

@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, AsyncIterator
+from typing import Any, AsyncGenerator, AsyncIterator
 
 import asyncpg
 from asyncpg import Connection, Pool, Record
@@ -116,7 +116,7 @@ class Database:
         self,
         pool: Pool | None,
         timeout: int = CONFIG.ohsomedb.pool_acquire_timeout,
-    ) -> AsyncIterator[Connection]:
+    ) -> AsyncGenerator[Connection]:
         if pool is None:
             raise ConnectionError("Database connection pool not initialized.")
 

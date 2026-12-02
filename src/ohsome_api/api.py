@@ -1,7 +1,7 @@
 import importlib.metadata
 from contextlib import asynccontextmanager
 from datetime import timedelta
-from typing import AsyncIterator
+from typing import AsyncGenerator
 
 import asyncpg
 from fastapi import FastAPI, Request
@@ -56,7 +56,7 @@ METADATA_TAGS = [
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
     await db.connect()
     yield
     await db.disconnect()
