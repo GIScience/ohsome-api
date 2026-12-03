@@ -21,8 +21,5 @@
   },
   "dockerfile": {
     "enabled": true
-  },
-  "vulnerabilityAlerts": {
-    "enabled": true
   }
 }
