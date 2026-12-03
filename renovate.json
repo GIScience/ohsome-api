@@ -14,7 +14,8 @@
     "automerge": true
   },
   "pre-commit": {
-    "enabled": true
+    "enabled": true,
+    "automerge": true
   },
   "dockerfile": {
     "enabled": true
