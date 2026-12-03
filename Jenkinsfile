@@ -31,7 +31,7 @@ pipeline {
                 }
                 script {
                     sh 'uv sync --locked --all-groups'
-                    sh 'uv run prek install'
+                    sh 'uv run prek --directory /.cache/prek/repos/ install'
                 }
             }
             post {
