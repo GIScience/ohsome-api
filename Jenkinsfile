@@ -31,6 +31,7 @@ pipeline {
                 }
                 script {
                     sh 'uv sync --locked --all-groups'
+                    sh 'uv run prek install'
                 }
             }
             post {
@@ -58,7 +59,7 @@ pipeline {
             }
         }
 
-        stage('Lint') {
+        stage('Static Analysis') {
             environment {
                 VIRTUAL_ENV="${WORKSPACE}/.venv"
                 PATH="${VIRTUAL_ENV}/bin:${PATH}"
@@ -67,23 +68,8 @@ pipeline {
                 script {
                     sh 'ruff format --check --diff'
                     sh 'ruff check'
-                }
-            }
-            post {
-                failure {
-                  rocket_testfail()
-                }
-            }
-        }
-
-        stage('Type Analysis') {
-            environment {
-                VIRTUAL_ENV="${WORKSPACE}/.venv"
-                PATH="${VIRTUAL_ENV}/bin:${PATH}"
-            }
-            steps {
-                script {
                     sh 'ty check'
+                    sh 'prek run --all-files'
                 }
             }
             post {
