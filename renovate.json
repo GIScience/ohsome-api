@@ -1,12 +1,14 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "schedule": [
+    "* * * * 0,6"
+  ],
   "extends": [
     "config:recommended"
   ],
   "dependencyDashboard": {
     "enabled": true
   },
-  "dependencyDashboardApproval": true,
   "commitMessagePrefix": "ci(renovate):",
   "minimumReleaseAge": "7 days",
   "lockFileMaintenance": {
