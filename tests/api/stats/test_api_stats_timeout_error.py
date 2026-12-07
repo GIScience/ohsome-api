@@ -43,3 +43,48 @@ async def test_stats_features_query_timeout(
             "and try again."
         ),
     }
+
+
+async def test_stats_features_connection_timeout(
+    client: TestClient,
+    aoi_heigit: dict,
+    monkeypatch: MonkeyPatch,
+):
+    monkeypatch.setenv("OHSOME_API__OHSOMEDB__pool_max_size_stats", "1")
+    monkeypatch.setenv("OHSOME_API__OHSOMEDB__pool_acquire_timeout", "1")
+    monkeypatch.setattr("ohsome_api.db.db.CONFIG", Config())
+
+    async def slow_fetch_rows(sql, *args):
+        return await db.fetch_rows("SELECT pg_sleep(1)")
+
+    monkeypatch.setattr(db, "fetch_rows", slow_fetch_rows)
+
+    client.portal.call(db.disconnect)  # type: ignore
+    client.portal.call(db.connect)  # type: ignore
+
+    async def acquire():
+        assert db.pool is not None
+        return await db.pool.acquire()
+
+    connection = client.portal.call(acquire)  # ty: ignore[missing-union-attribute]
+
+    body = {
+        "filter": "building=* and building!=no and type:way",
+        "time": {"start": "earliest", "end": "latest", "interval": "P1M"},
+        "aoi": aoi_heigit,
+    }
+
+    try:
+        response = client.post("/stats/features/area.json", json=body)
+    finally:
+        client.portal.call(db.pool.release, connection)  # ty: ignore[missing-union-attribute]
+
+    assert response.status_code == HTTP_504_GATEWAY_TIMEOUT
+    assert response.headers["content-type"] == "application/json"
+    assert response.json() == {
+        "type": "PoolAcquireTimeoutError",
+        "error": (
+            "Could not acquire database connection. "
+            "The service is temporarily busy. Please retry shortly."
+        ),
+    }
