@@ -26,7 +26,7 @@ max-complexity = 6
 max-statements = 17
 
 [lint.extend-per-file-ignores]
-"tests/*" = ["S101", "ANN201", "PLR"]
+"tests/*" = ["S101", "ANN", "PLR"]
 "docs/*" = ["S101", "ANN201", "PLR"]
 # PLR0917 could be removed from ignored after fixing
 "*" = ["SIM117", "TRY003", "PLR2004", "PLR0913", "PLR0917"]
