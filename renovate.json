@@ -21,5 +21,14 @@
   },
   "dockerfile": {
     "enabled": true
-  }
+  },
+  "packageRules": [
+    {
+      "groupName": "uv",
+      "matchDepNames": [
+        "uv_build",
+        "ghcr.io/astral-sh/uv"
+      ]
+    }
+  ]
 }
