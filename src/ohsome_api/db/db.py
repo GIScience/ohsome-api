@@ -113,12 +113,12 @@ class Database:
 
     @asynccontextmanager
     async def acquire_connection(
-        self,
-        pool: Pool | None,
-        timeout: int = CONFIG.ohsomedb.pool_acquire_timeout,
+        self, pool: Pool | None, timeout: int | None = None
     ) -> AsyncGenerator[Connection]:
         if pool is None:
             raise ConnectionError("Database connection pool not initialized.")
+        if timeout is None:
+            timeout: int = CONFIG.ohsomedb.pool_acquire_timeout
 
         acquiring = True
         try:
