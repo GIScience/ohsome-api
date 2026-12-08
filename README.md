@@ -85,3 +85,14 @@ uv run fastapi dev
 ```
 
 Be aware that this method does not use the production ASGI server and behaves differently in some cases.
+
+
+### Development Container with Claude Code
+
+Prerequisites:
+- [Development Contaier](https://containers.dev/)
+
+```sh
+npx devcontainer up
+npx devcontainer exec claude
+```
