@@ -1,5 +1,5 @@
 {
-  name: "ohsome-api",
+  "name": "ohsome-api",
   "build": {
     "dockerfile": "Dockerfile"
   },
