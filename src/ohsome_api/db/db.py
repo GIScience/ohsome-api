@@ -97,10 +97,9 @@ class Database:
                 "search_path": f"{SCHEMA},public",
                 # TODO: remove this workaround once timeout and cleanup
                 # of extraction task works properly
-                "idle_in_transaction_session_timeout": (
-                    CONFIG.ohsomedb.timeout_extraction + 60
-                )
-                * 1000,
+                "idle_in_transaction_session_timeout": str(
+                    (CONFIG.ohsomedb.timeout_extraction + 60) * 1000
+                ),
                 # Does not work as long as
                 # "SET citus.propagate_set_commands = 'local';"
                 # is not set on the database level
