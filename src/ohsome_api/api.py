@@ -170,10 +170,10 @@ class HealthResponse(BaseModel):
 
 
 @app.head("/health", include_in_schema=False)
-def head_health() -> None:
+async def head_health() -> None:
     pass
 
 
 @app.get("/health", summary="Check health.", tags=["Health"])
-def get_health() -> HealthResponse:
+async def get_health() -> HealthResponse:
     return HealthResponse()
