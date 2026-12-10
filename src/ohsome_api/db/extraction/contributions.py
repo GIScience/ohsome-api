@@ -1,6 +1,8 @@
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
 from datetime import datetime
 from pathlib import Path
-from typing import AsyncIterator, Literal, cast
+from typing import Literal, cast
 
 from ohsome_filter_to_sql import OhsomeFilter, ohsome_filter_to_sql
 from shapely.geometry import MultiPolygon, Polygon
@@ -17,7 +19,7 @@ async def extract_contributions(
     aoi: Polygon | MultiPolygon,
     start: datetime,
     end: datetime | Literal["latest"],
-) -> AsyncIterator[list[ExtractionRow]]:
+) -> AsyncGenerator[list[ExtractionRow]]:
 
     if end == "latest":
         time_clause = """
@@ -43,18 +45,20 @@ async def extract_contributions(
         "filter_clause_tags_before": filter_clause_tags_before,
     }
 
-    async for batch in db.fetch_batch(
+    batches = db.fetch_batch(
         sql,
         aoi,
         *time_args,
         *filter_args,
         batch_size=CONFIG.ohsomedb.batch_size_extraction_features,
-    ):
-        rows = [ExtractionRow(cast(ExtractionRow, item)) for item in batch]
-        # release the asyncpg records before the next batch is fetched
-        del batch
-        yield rows
-        del rows
+    )
+    async with aclosing(batches):
+        async for batch in batches:
+            rows = [ExtractionRow(cast(ExtractionRow, item)) for item in batch]
+            # release the asyncpg records before the next batch is fetched
+            del batch
+            yield rows
+            del rows
 
 
 async def join_changesets_to_extraction_rows(

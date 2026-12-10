@@ -1,2 +1,5 @@
 [src]
-exclude = ["**/*.ipynb"]
+exclude = [
+    "**/*.ipynb",
+    "docs",
+]

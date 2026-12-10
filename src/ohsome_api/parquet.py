@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from importlib.metadata import version
 from operator import itemgetter
 from types import TracebackType
-from typing import Any
+from typing import Any, Self
 
 import geoarrow.pyarrow as ga
 import pyarrow.compute as pc
@@ -255,6 +255,7 @@ class Sink(ABC):
         return self._take_bytes()
 
     def finish(self) -> bytes:
+        self._before_finish()
         self._close()
         tail = self._take_bytes()
         self.buffer.close()
@@ -273,12 +274,15 @@ class Sink(ABC):
             self._close_writer()
 
     @abstractmethod
+    def _before_finish(self) -> None: ...
+
+    @abstractmethod
     def _write(self, batch: RecordBatch) -> None: ...
 
     @abstractmethod
     def _close_writer(self) -> None: ...
 
-    def __enter__(self) -> "Sink":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(
@@ -300,6 +304,10 @@ class ArrowSink(Sink):
 
     def _write(self, batch: RecordBatch) -> None:
         self.writer.write_batch(batch)
+
+    def _before_finish(self) -> None:
+        # metadata is part of the stream schema, written with the first message
+        pass
 
     def _close_writer(self) -> None:
         self.writer.close()
@@ -336,14 +344,13 @@ class ParquetSink(Sink):
             self.xmax = max(self.xmax, xmax)
             self.ymax = max(self.ymax, ymax)
 
+    def _before_finish(self) -> None:
+        self.writer.add_key_value_metadata(
+            {
+                b"geo": _geoparquet_meta(self.xmin, self.ymin, self.xmax, self.ymax),
+                b"ohsome API": _api_meta(),
+            }
+        )
+
     def _close_writer(self) -> None:
-        if self.writer.is_open:
-            self.writer.add_key_value_metadata(
-                {
-                    b"geo": _geoparquet_meta(
-                        self.xmin, self.ymin, self.xmax, self.ymax
-                    ),
-                    b"ohsome API": _api_meta(),
-                }
-            )
         self.writer.close()

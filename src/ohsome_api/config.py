@@ -58,6 +58,10 @@ class Config(BaseSettings):
     external_docs_url: str = "https://docs.ohsome.org/ohsome-api/stable"
     time_series_size_limit: int = 1_000  # rows
     group_by_time_series_size_limit: int = 1_000_000  # rows
+    # TODO: evaluate if we need this and how to configure
+    # Max duration of an extraction download in seconds. Below the 3 minute
+    # timeout of the gateway, so that the API ends the download first.
+    timeout_extraction_response: int | float = 60 * 3 - 10
     model_config = SettingsConfigDict(
         env_prefix="OHSOME_API__",
         env_nested_delimiter="__",

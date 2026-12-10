@@ -11,9 +11,17 @@ Encoded chunks (e.g. a whole Parquet row group) are sent in slices of
 (the HTTP/2 stream buffer or the socket write buffer) and only waits for the
 client after that copy. Small slices let a slow client pause the stream before
 a whole row group is copied.
+
+The database producer at the start of the pipeline holds a pool connection, a
+transaction and a cursor until it is closed. Leaving an `async for` loop does
+not close the iterator, so every generator here closes its source with
+`aclosing`: closing the encoded stream closes the whole pipeline down to the
+database query. A generator that was never started does not run its body when
+closed, so the pipeline is started with `start_stream` before it is handed on.
 """
 
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
+from contextlib import aclosing
 
 from ohsome_api.models import ExtractionRow
 from ohsome_api.parquet import RowFormat, Sink
@@ -23,37 +31,62 @@ Batch = list[ExtractionRow]
 SLICE_BYTES = 1024 * 1024
 
 
-async def prepend(first: Batch, rest: AsyncIterator[Batch]) -> AsyncIterator[Batch]:
-    """Yield `first`, then all batches of `rest`."""
-    yield first
-    del first
-    async for batch in rest:
-        yield batch
-        del batch
+class Stream(AsyncIterator[bytes]):
+    """Encoded stream whose first chunk is already computed.
+
+    Must be closed with `aclose` once it is no longer read, whether or not it
+    was read to the end.
+    """
+
+    def __init__(self, first: bytes, rest: AsyncGenerator[bytes]) -> None:
+        self._first: bytes | None = first
+        self._rest = rest
+
+    async def __anext__(self) -> bytes:
+        if self._first is not None:
+            first = self._first
+            self._first = None
+            return first
+        return await anext(self._rest)
+
+    async def aclose(self) -> None:
+        self._first = None
+        await self._rest.aclose()
+
+
+async def start_stream(chunks: AsyncGenerator[bytes]) -> Stream:
+    """Try to acquire database connection and to compute the first chunk.
+
+    This enables to handle any errors.
+    """
+    first = await anext(chunks)
+    return Stream(first, chunks)
 
 
 async def map_batches(
-    batches: AsyncIterator[Batch],
+    batches: AsyncGenerator[Batch],
     func: Callable[[Batch], Awaitable[Batch]],
-) -> AsyncIterator[Batch]:
+) -> AsyncGenerator[Batch]:
     """Apply an async function to each batch."""
-    async for batch in batches:
-        result = await func(batch)
-        del batch
-        yield result
-        del result
+    async with aclosing(batches):
+        async for batch in batches:
+            result = await func(batch)
+            del batch
+            yield result
+            del result
 
 
 async def encode(
     sink_type: type[Sink],
     row_format: RowFormat,
-    batches: AsyncIterator[Batch],
-) -> AsyncIterator[bytes]:
+    batches: AsyncGenerator[Batch],
+) -> AsyncGenerator[bytes]:
     """Encode batches with a new sink and yield the bytes, footer last."""
-    with sink_type(row_format) as sink:
-        async for rows in batches:
-            chunk = sink.write_batch(rows)
-            del rows
-            yield chunk
-            del chunk
-        yield sink.finish()
+    async with aclosing(batches):
+        with sink_type(row_format) as sink:
+            async for rows in batches:
+                chunk = sink.write_batch(rows)
+                del rows
+                yield chunk
+                del chunk
+            yield sink.finish()

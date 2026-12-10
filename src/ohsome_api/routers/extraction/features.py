@@ -19,6 +19,7 @@ from ohsome_api.request_models.time import (
     TimestampLatest,
     transform_time_timerange,
 )
+from ohsome_api.routers.extraction.response import StreamResponse
 from ohsome_api.service.extraction import features
 
 VERSION = version("ohsome-api")
@@ -134,7 +135,7 @@ async def features_extract(
         parameters.end,
         False,
     )
-    return StreamingResponse(
+    return StreamResponse(
         stream,
         media_type="application/vnd.apache.parquet",
         headers={"Content-Disposition": 'attachment; filename="features.parquet"'},
@@ -184,7 +185,7 @@ async def features_extract_as_arrow(
         parameters.end,
         False,
     )
-    return StreamingResponse(
+    return StreamResponse(
         stream,
         media_type="application/vnd.apache.arrow",
         headers={"Content-Disposition": 'attachment; filename="features.arrow"'},

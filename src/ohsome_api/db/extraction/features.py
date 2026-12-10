@@ -1,6 +1,7 @@
+from collections.abc import AsyncGenerator
 from datetime import datetime
 from pathlib import Path
-from typing import AsyncIterator, Literal, cast
+from typing import Literal, cast
 
 from ohsome_filter_to_sql import OhsomeFilter, ohsome_filter_to_sql
 from shapely.geometry import MultiPolygon, Polygon
@@ -23,7 +24,7 @@ def extract_features(
     start: datetime | Literal["latest"],
     end: datetime | Literal["latest"],
     contributions: bool,
-) -> AsyncIterator[list[ExtractionRow]]:
+) -> AsyncGenerator[list[ExtractionRow]]:
     """Extract all features"""
 
     time_clause, time_args = _filter_by_time(start, end, contributions)
@@ -46,7 +47,7 @@ def extract_features(
     # cast generic asyncpg Record to ExtractionRow
     # TODO: make batch size configurable (maybe as function arg)
     return cast(
-        AsyncIterator[list[ExtractionRow]],
+        AsyncGenerator[list[ExtractionRow]],
         # PERF: batch_size should be different depending on expected row size
         #   (e.g. GeometryType)
         db.fetch_batch(

@@ -1,6 +1,8 @@
+from collections.abc import AsyncGenerator
+from contextlib import aclosing
 from datetime import datetime
 from pathlib import Path
-from typing import AsyncIterator, Literal, cast
+from typing import Literal, cast
 
 from ohsome_filter_to_sql import OhsomeFilter, ohsome_filter_to_sql
 from shapely.geometry import MultiPolygon, Polygon
@@ -24,7 +26,7 @@ async def extract_features_collection(
     ohsome_filter: OhsomeFilter,
     aoi: Polygon | MultiPolygon,
     time: datetime | Literal["latest"],
-) -> AsyncIterator[list[ExtractionRow]]:
+) -> AsyncGenerator[list[ExtractionRow]]:
     """Extract all features"""
 
     if time == "latest":
@@ -56,18 +58,20 @@ async def extract_features_collection(
     }
 
     # TODO: make batch size configurable (maybe as function arg)
-    async for batch in db.fetch_batch(
+    batches = db.fetch_batch(
         sql,
         aoi,
         *time_args,
         *filter_args,
         batch_size=CONFIG.ohsomedb.batch_size_extraction_collections,
-    ):
-        rows = [ExtractionRow(cast(ExtractionRow, item)) for item in batch]
-        # release the asyncpg records before the next batch is fetched
-        del batch
-        yield rows
-        del rows
+    )
+    async with aclosing(batches):
+        async for batch in batches:
+            rows = [ExtractionRow(cast(ExtractionRow, item)) for item in batch]
+            # release the asyncpg records before the next batch is fetched
+            del batch
+            yield rows
+            del rows
 
 
 async def extract_features_collection_members_collections(  # noqa: PLR0915
@@ -168,7 +172,7 @@ async def extract_features_collection_members_features(  # noqa: PLR0915
     aoi: Polygon | MultiPolygon,
     clip: bool,
     time: datetime | Literal["latest"],
-) -> AsyncIterator[list[ExtractionRow]]:
+) -> AsyncGenerator[list[ExtractionRow]]:
 
     ids = [item["osm_id"] for item in collections]
     versions = [item["osm_version"] for item in collections]
@@ -234,7 +238,7 @@ async def extract_features_collection_members_features(  # noqa: PLR0915
         "time_clause": time_clause,
         "filter_clause": filter_clause,
     }
-    async for batch in db.fetch_batch(
+    batches = db.fetch_batch(
         sql,
         aoi,
         ids,
@@ -242,9 +246,11 @@ async def extract_features_collection_members_features(  # noqa: PLR0915
         *time_args,
         *filter_args,
         batch_size=CONFIG.ohsomedb.batch_size_extraction_features,
-    ):
-        rows = [ExtractionRow(cast(ExtractionRow, item)) for item in batch]
-        # release the asyncpg records before the next batch is fetched
-        del batch
-        yield rows
-        del rows
+    )
+    async with aclosing(batches):
+        async for batch in batches:
+            rows = [ExtractionRow(cast(ExtractionRow, item)) for item in batch]
+            # release the asyncpg records before the next batch is fetched
+            del batch
+            yield rows
+            del rows

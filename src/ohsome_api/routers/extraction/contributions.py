@@ -17,6 +17,7 @@ from ohsome_api.request_models.time import (
     TimeRangeStr,
     transform_time_timerange,
 )
+from ohsome_api.routers.extraction.response import StreamResponse
 from ohsome_api.service.extraction import contributions
 
 logger = logging.getLogger("ohsome-api")
@@ -105,7 +106,7 @@ async def contributions_extract(
         parameters.start,
         parameters.end,
     )
-    return StreamingResponse(
+    return StreamResponse(
         stream,
         media_type="application/vnd.apache.parquet",
         headers={"Content-Disposition": 'attachment; filename="contributions.parquet"'},

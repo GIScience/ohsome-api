@@ -1,12 +1,11 @@
 # ruff: noqa: ANN401
 
-import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any, AsyncGenerator, AsyncIterator
+from typing import Any, AsyncGenerator
 
 import asyncpg
 from asyncpg import Connection, Pool, Record
@@ -95,11 +94,17 @@ class Database:
             server_settings={
                 "application_name": "ohsome-api",
                 "search_path": f"{SCHEMA},public",
+                # TODO: decide if we want to keep this as backup
+                # server side limit in case the client cannot cancel the query
+                # "statement_timeout": str(
+                #     int(CONFIG.ohsomedb.timeout_extraction * 1000)
+                # ),
+                # TODO: decide if we want to keep this as backup
                 # TODO: remove this workaround once timeout and cleanup
                 # of extraction task works properly
-                "idle_in_transaction_session_timeout": str(
-                    (CONFIG.ohsomedb.timeout_extraction + 60) * 1000
-                ),
+                # "idle_in_transaction_session_timeout": str(
+                #     (CONFIG.ohsomedb.timeout_extraction + 60) * 1000
+                # ),
                 # Does not work as long as
                 # "SET citus.propagate_set_commands = 'local';"
                 # is not set on the database level
@@ -181,10 +186,9 @@ class Database:
 
     async def fetch_batch(
         self, sql: str, *args: Any, batch_size: int
-    ) -> AsyncIterator[list[Record]]:
+    ) -> AsyncGenerator[list[Record]]:
         async with (
             self.acquire_connection(self.pool_extraction) as connection,
-            asyncio.timeout(CONFIG.ohsomedb.timeout_extraction),
             connection.transaction(readonly=True),
         ):
             batch: list[Record] = []
@@ -202,7 +206,9 @@ class Database:
                         yield batch
                         batch = []
                         batch_bytes = 0
-            except TimeoutError as error:
+            # TimeoutError: command_timeout of a round trip (client side),
+            # QueryCanceledError: statement_timeout (server side)
+            except (TimeoutError, asyncpg.QueryCanceledError) as error:
                 raise QueryTimeoutError() from error
 
             yield batch
