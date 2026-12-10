@@ -124,11 +124,6 @@ class Database:
         if pool is None:
             raise ConnectionError("Database connection pool not initialized.")
 
-        logger.info("Number of connections in this pool: " + str(pool.get_size()))
-        logger.info(
-            "Number of idle connections in this pool: " + str(pool.get_idle_size())
-        )
-
         if timeout is None:
             timeout: int = CONFIG.ohsomedb.pool_acquire_timeout
 
