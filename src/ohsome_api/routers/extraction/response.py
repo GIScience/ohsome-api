@@ -30,7 +30,7 @@ class StreamResponse(StreamingResponse):
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         try:
-            with anyio.move_on_after(CONFIG.timeout_extraction_response):
+            with anyio.move_on_after(CONFIG.timeout_extraction):
                 await super().__call__(scope, receive, send)
         finally:
             await self.stream.aclose()

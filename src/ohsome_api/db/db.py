@@ -90,21 +90,17 @@ class Database:
             min_size=CONFIG.ohsomedb.pool_min_size_extraction,
             max_size=CONFIG.ohsomedb.pool_max_size_extraction,
             init=init_connection,
-            command_timeout=CONFIG.ohsomedb.timeout_extraction,  # query timeout
+            # Superseeded by timeout in StreamResponse class (Starlette)
+            # command_timeout=CONFIG.timeout_extraction,
             server_settings={
                 "application_name": "ohsome-api",
                 "search_path": f"{SCHEMA},public",
-                # TODO: decide if we want to keep this as backup
-                # server side limit in case the client cannot cancel the query
-                # "statement_timeout": str(
-                #     int(CONFIG.ohsomedb.timeout_extraction * 1000)
-                # ),
-                # TODO: decide if we want to keep this as backup
-                # TODO: remove this workaround once timeout and cleanup
-                # of extraction task works properly
-                # "idle_in_transaction_session_timeout": str(
-                #     (CONFIG.ohsomedb.timeout_extraction + 60) * 1000
-                # ),
+                # Backup timeout managed by Postgres server
+                "statement_timeout": str((CONFIG.timeout_extraction + 20) * 1000),
+                # Backup timeout managed by Postgres server
+                "idle_in_transaction_session_timeout": str(
+                    (CONFIG.timeout_extraction + 20) * 1000
+                ),
                 # Does not work as long as
                 # "SET citus.propagate_set_commands = 'local';"
                 # is not set on the database level

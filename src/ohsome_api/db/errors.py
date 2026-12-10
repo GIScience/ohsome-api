@@ -32,7 +32,7 @@ class QueryTimeoutError(OhsomeApiTimeoutError):
             f"For statistics requests the timeout limit is "
             f"{CONFIG.ohsomedb.timeout_stats}s. "
             f"For extraction requests the timeout limit is "
-            f"{CONFIG.ohsomedb.timeout_extraction}s. "
+            f"{CONFIG.timeout_extraction}s. "
             f"Try reducing request complexity "
             f"(e.g. simplify the geometry, make it smaller "
             f"or reduce the number of points/bins of the time series/bins "
