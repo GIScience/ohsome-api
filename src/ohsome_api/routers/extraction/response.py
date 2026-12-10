@@ -1,9 +1,11 @@
 from collections.abc import Mapping
 
+import anyio
 from starlette.background import BackgroundTask
 from starlette.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
+from ohsome_api.config import CONFIG
 from ohsome_api.service.extraction.streaming import Stream
 
 
@@ -28,6 +30,7 @@ class StreamResponse(StreamingResponse):
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         try:
-            await super().__call__(scope, receive, send)
+            with anyio.move_on_after(CONFIG.timeout_extraction_response):
+                await super().__call__(scope, receive, send)
         finally:
             await self.stream.aclose()
