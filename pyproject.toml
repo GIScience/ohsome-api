@@ -30,7 +30,7 @@ Documentation = "https://docs.ohsome.org/ohsome-api/stable"
 Swagger = "https://api.heigit.org/ohsome-api/v2/docs"
 
 [build-system]
-requires = ["uv_build>=0.12.0,<0.13.0"]
+requires = ["uv_build>=0.13.13,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
