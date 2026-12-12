@@ -6,6 +6,6 @@ repos:
       - id: ruff-format
         args: ["--check", "--diff"]
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v1.0.0
+    rev: v1.2.0
     hooks:
       - id: ty
