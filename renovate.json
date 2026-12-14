@@ -29,6 +29,12 @@
         "uv_build",
         "ghcr.io/astral-sh/uv"
       ]
+    },
+    {
+      "groupName": "python",
+      "matchDepNames": [
+        "python"
+      ]
     }
   ]
 }
