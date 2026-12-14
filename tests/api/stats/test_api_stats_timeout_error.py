@@ -8,7 +8,7 @@ from ohsome_api.db.db import db
 
 async def test_stats_features_query_timeout(
     client: TestClient,
-    aoi_heigit: dict,
+    aoi_wkt_heigit: dict,
     monkeypatch: MonkeyPatch,
 ):
     monkeypatch.setenv("OHSOME_API__OHSOMEDB__TIMEOUT_STATS", "0.01")
@@ -26,7 +26,7 @@ async def test_stats_features_query_timeout(
                 "end": "latest",
                 "interval": "P1M",
             },
-            "aoi": aoi_heigit,
+            "aoi": aoi_wkt_heigit,
         },
     )
     assert response.status_code == HTTP_504_GATEWAY_TIMEOUT
@@ -47,7 +47,7 @@ async def test_stats_features_query_timeout(
 
 async def test_stats_features_connection_timeout(
     client: TestClient,
-    aoi_heigit: dict,
+    aoi_wkt_heigit: dict,
     monkeypatch: MonkeyPatch,
 ):
     monkeypatch.setenv("OHSOME_API__OHSOMEDB__pool_max_size_stats", "1")
@@ -71,7 +71,7 @@ async def test_stats_features_connection_timeout(
     body = {
         "filter": "building=* and building!=no and type:way",
         "time": {"start": "earliest", "end": "latest", "interval": "P1M"},
-        "aoi": aoi_heigit,
+        "aoi": aoi_wkt_heigit,
     }
 
     try:
