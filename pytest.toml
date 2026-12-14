@@ -1,3 +1,4 @@
 [pytest]
 addopts = ["--asyncio-mode=auto", "--cov=ohsome_api"]
 testpaths = ["tests"]
+asyncio_default_fixture_loop_scope="function"
