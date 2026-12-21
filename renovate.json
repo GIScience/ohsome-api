@@ -35,6 +35,18 @@
       "matchDepNames": [
         "python"
       ]
-    }
+    },
+    {
+      "groupName": "development dependencies",
+      "matchManagers": [
+        "pep621",
+        "pre-commit"
+      ],
+      "matchDepTypes": [
+        "dependency-groups",
+        "repository"
+      ],
+      "automerge": true
+    },
   ]
 }
