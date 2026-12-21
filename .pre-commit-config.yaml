@@ -9,3 +9,8 @@ repos:
     rev: v1.2.0
     hooks:
       - id: ty
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: 45.45.0
+    hooks:
+      - id: renovate-config-validator
+        args: [--strict]
