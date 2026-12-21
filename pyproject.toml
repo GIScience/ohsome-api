@@ -12,7 +12,7 @@ dependencies = [
     "fastapi>=0.165.0",
     "geoarrow-pyarrow>=0.3.0,<0.4.0",
     "geojson-pydantic>=2.2.0,<3.0.0",
-    "hypercorn>=0.18.0",
+    "gunicorn[http2]>=27.0.1,<28.0.0",
     "ohsome-filter-to-sql>=0.16.0",
     "ohsomedb-schema",
     "pyarrow>=26.0.1",

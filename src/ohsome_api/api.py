@@ -31,7 +31,6 @@ import ohsome_api.routers.stats.features
 from ohsome_api.config import CONFIG
 from ohsome_api.db.db import db
 from ohsome_api.db.errors import OhsomeAPIError, OhsomeApiTimeoutError
-from ohsome_api.hypercorn_patch import patch_h2_backpressure
 from ohsome_api.response_models import (
     HTTPBadRequestError,
     HTTPForbiddenError,
@@ -39,8 +38,6 @@ from ohsome_api.response_models import (
     HTTPTooManyRequestsError,
     HTTPUnauthorizedError,
 )
-
-patch_h2_backpressure()
 
 VERSION = importlib.metadata.version("ohsome-api")
 METADATA_PROJECT = importlib.metadata.metadata("ohsome-api")

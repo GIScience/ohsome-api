@@ -33,9 +33,8 @@ ENV VIRTUAL_ENV=/app/.venv \
 WORKDIR /app
 
 COPY --from=builder /app/.venv /app/.venv
-COPY log-config.toml .
+COPY gunicorn.conf.py .
 
 EXPOSE 8000
 
-ENTRYPOINT ["hypercorn", "--bind", "0.0.0.0", "--access-logfile", "-", "--log-config", "toml:log-config.toml", "ohsome_api.api:app"]
-#ENTRYPOINT ["uvicorn", "ohsome_api.api:app", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["gunicorn", "ohsome_api.api:app", "--worker-class", "asgi", "--bind", "0.0.0.0:8000"]

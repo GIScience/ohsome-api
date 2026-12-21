@@ -10,7 +10,7 @@ with open(CONFIG.log_config) as f:
     config = yaml.safe_load(f)
 
 # Configures ohsome-api and uvicorn loggers.
-# Hypercorn loggers are configured via its CLI.
+# Gunicorn loggers are configured separately.
 logging.config.dictConfig(config)
 
 log_level = os.getenv("OHSOME_API__LOG_LEVEL", None)
