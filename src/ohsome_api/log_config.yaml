@@ -1,4 +1,4 @@
-# Configuration for ohsome-api and uvicorn
+# Configuration for ohsome-api and ASGI webservers (uvicorn & gunicorn)
 
 version: 1
 disable_existing_loggers: false
@@ -7,7 +7,7 @@ formatters:
   ohsome-api:
     format: '%(asctime)s - %(name)s - %(levelname)s - %(filename)s - %(funcName)s -
       %(message)s'
-  uvicorn:
+  asgi-webserver:
     format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 
 handlers:
@@ -15,9 +15,9 @@ handlers:
     class: logging.StreamHandler
     formatter: ohsome-api
     stream: ext://sys.stdout
-  uvicorn:
+  asgi-webserver:
     class: logging.StreamHandler
-    formatter: uvicorn
+    formatter: asgi-webserver
     stream: ext://sys.stderr
 
 loggers:
@@ -26,9 +26,18 @@ loggers:
     handlers: [ohsome-api]
     propagate: false
   uvicorn:
-    handlers: [uvicorn]
+    handlers: [asgi-webserver]
     level: INFO
     propagate: false
+  gunicorn.error:
+    handlers: [asgi-webserver]
+    level: INFO
+    propagate: false
+  gunicorn.access:
+    handlers: [asgi-webserver]
+    level: INFO
+    propagate: false
+    
 
 root:
   level: INFO

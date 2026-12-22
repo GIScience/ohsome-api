@@ -85,6 +85,11 @@ uv run fastapi dev
 ```
 
 Be aware that this method does not use the production ASGI server and behaves differently in some cases.
+In production `gunicorn` is used. This command runs gunicorn without any configuration:
+
+```sh
+gunicorn ohsome_api.api:app --worker-class asgi
+```
 
 
 ### Development Container with Claude Code
