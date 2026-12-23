@@ -33,8 +33,10 @@ ENV VIRTUAL_ENV=/app/.venv \
 WORKDIR /app
 
 COPY --from=builder /app/.venv /app/.venv
-COPY gunicorn.conf.py .
 
 EXPOSE 8000
 
-ENTRYPOINT ["gunicorn", "ohsome_api.api:app", "--worker-class", "asgi", "--bind", "0.0.0.0:8000"]
+ENTRYPOINT ["gunicorn", "ohsome_api.api:app", \
+    "--worker-class", "asgi", \
+    "--access-logfile", "-", \
+    "--bind", "0.0.0.0:8000"]
